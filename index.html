@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安慰猫咪网页</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f8ff; /* 淡蓝色背景 */
+            color: #333;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        h1 {
+            color: #4682b4; /* 钢蓝色标题 */
+            margin-bottom: 20px;
+        }
+        .cat-container {
+            background-color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            margin-top: 20px;
+            max-width: 90%;
+            width: 500px;
+        }
+        #catImage {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            display: block;
+            margin: 0 auto 20px auto;
+            border: 1px solid #ddd;
+        }
+        button {
+            background-color: #87cefa; /* 天蓝色按钮 */
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        button:hover {
+            background-color: #6495ed; /* 矢车菊蓝色 */
+            transform: translateY(-2px);
+        }
+        .message {
+            margin-top: 20px;
+            font-size: 1.2em;
+            color: #5f9ea0; /* 绿松石色信息 */
+        }
+    </style>
+</head>
+<body>
+    <h1>感到不开心吗？看看可爱的猫咪吧！</h1>
+    <div class="cat-container">
+        <img id="catImage" src="" alt="可爱的猫咪" style="display: none;">
+        <p id="loadingMessage">正在加载猫咪图片...</p>
+        <button id="newCatBtn">再来一张！</button>
+    </div>
+    <p class="message">希望这些小可爱能给您带来一些温暖和笑容。</p>
+
+    <script>
+        const catImage = document.getElementById('catImage');
+        const newCatBtn = document.getElementById('newCatBtn');
+        const loadingMessage = document.getElementById('loadingMessage');
+        const API_KEY = "DEMO-API-KEY"; // 请在这里替换成您的实际API Key
+
+        async function getCatImage() {
+            catImage.style.display = 'none';
+            loadingMessage.style.display = 'block';
+            catImage.src = ''; // 清空旧图片
+            try {
+                const response = await fetch("https://api.thecatapi.com/v1/images/search?size=med&mime_types=jpg&format=json&has_breeds=true&order=RANDOM&page=0&limit=1", {
+                    method: 'GET',
+                    headers: {
+                        "Content-Type": "application/json",
+                        "x-api-key": API_KEY
+                    }
+                });
+                const data = await response.json();
+                if (data && data.length > 0 && data[0].url) {
+                    catImage.src = data[0].url;
+                    catImage.alt = "一张可爱的猫咪图片";
+                    catImage.style.display = 'block';
+                } else {
+                    catImage.alt = "未能加载猫咪图片，请重试。";
+                    console.error("未能从API获取猫咪图片:", data);
+                }
+            } catch (error) {
+                console.error("获取猫咪图片失败:", error);
+                catImage.alt = "获取猫咪图片时发生错误，请检查网络或API Key。";
+            } finally {
+                loadingMessage.style.display = 'none';
+            }
+        }
+
+        // 页面加载时获取第一张猫咪图片
+        document.addEventListener('DOMContentLoaded', getCatImage);
+        // 按钮点击时获取新的猫咪图片
+        newCatBtn.addEventListener('click', getCatImage);
+    </script>
+</body>
+</html>
